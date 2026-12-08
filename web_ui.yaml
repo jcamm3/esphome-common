@@ -1,0 +1,53 @@
+# =============================================================================
+#  Shared web UI settings
+#  Include from each device with:
+#      packages:
+#        web_ui: !include common/web_ui.yaml
+#
+#  This file owns everything about the web interface that is identical across
+#  the fleet: version, offline assets, the brand skin, port, and auth.
+#  Each device keeps ONLY its own `web_server: sorting_groups:` block — ESPHome
+#  merges these settings with that block by key, so they combine cleanly.
+# =============================================================================
+
+web_server:
+  port: 80
+  version: 3                              # modern HA-styled UI + entity grouping
+
+  # --- Offline theming (the MANUAL route — do NOT add `local: true`) --------
+  # `local: true` is intentionally NOT used here. Two ESPHome bugs make it
+  # incompatible with what we want: with `local: true` set, css_include and
+  # js_include are silently dropped (esphome/issues #5704), and on v3 it falls
+  # back to serving the v2 frontend (esphome/issues #5692). So instead we embed
+  # the assets by hand and blank the remote URLs so the device never reaches
+  # for the internet:
+  css_include: "common/theme.css"             # shared theme   -> served as /0.css
+  css_url: ""                                 # don't fetch CSS from oi.esphome.io
+  js_include: "common/webserver-v3.min.js"    # local v3 frontend (YOU supply this)
+  js_url: ""                                  # don't fetch JS from oi.esphome.io
+
+  auth:
+    type: digest                          # default from ESPHome 2027.1; explicit now
+    username: !secret web_user
+    password: !secret web_pass
+
+# -----------------------------------------------------------------------------
+# YOU MUST SUPPLY THE V3 FRONTEND JS:
+#   Save the v3 web UI script as  common/webserver-v3.min.js  next to the CSS.
+#   It's normally served from  https://oi.esphome.io/v3/www.js  — fetch it on
+#   your build machine (which has internet even if the device site does not):
+#       curl -L https://oi.esphome.io/v3/www.js -o common/webserver-v3.min.js
+#   Verify it's real JS (starts with code, not an HTML error page) before flashing.
+#   If that exact path 404s, check the current path via the web_server docs /
+#   the esphome-webserver repo; the filename/version path occasionally moves.
+#
+# PATH NOTE: css_include / js_include resolve relative to the config directory.
+# These paths assume the README layout (device YAMLs at top level; this file,
+# the CSS, and the JS under ./common/). Adjust if your layout differs.
+#
+# ICON NOTE: v3 pulls Material Design icons (iconify) from the internet at view
+# time (esphome/issues #6854). With the above, your LAYOUT, COLORS, HEADER and
+# TEXT all render offline; only the little entity ICONS may be blank when a
+# browser on the fallback AP has no internet. Cosmetic only — functionality and
+# branding are unaffected.
+# -----------------------------------------------------------------------------

@@ -1,0 +1,79 @@
+# =============================================================================
+#  Shared System diagnostics
+#  Include from each device with:
+#      packages:
+#        web_ui: !include common/web_ui.yaml
+#        system: !include common/system.yaml
+#
+#  Every device gets the same "📊 System" group in the web UI and the same
+#  diagnostic entities in Home Assistant. The device's own YAML must not
+#  define these platforms again (status, restart, uptime, wifi_signal,
+#  internal_temperature, wifi_info, version).
+#  Requires: a `time:` is not needed; works on ESP32, ESP32-C3/C6/S3.
+# =============================================================================
+
+web_server:
+  sorting_groups:
+    - id: common_system
+      name: "📊 System"
+      sorting_weight: 50
+
+binary_sensor:
+  - platform: status
+    name: "Status"
+    web_server:
+      sorting_group_id: common_system
+
+button:
+  - platform: restart
+    id: restart_button
+    name: "Restart"
+    web_server:
+      sorting_group_id: common_system
+  - platform: safe_mode
+    name: "Safe Mode"
+    web_server:
+      sorting_group_id: common_system
+
+sensor:
+  - platform: uptime
+    name: "Uptime"
+    id: uptime_s
+    update_interval: 60s
+    web_server:
+      sorting_group_id: common_system
+  - platform: wifi_signal
+    id: wifi_signal_db
+    name: "WiFi Signal"
+    update_interval: 60s
+    web_server:
+      sorting_group_id: common_system
+  - platform: internal_temperature
+    name: "Internal Temperature"
+    unit_of_measurement: "°F"
+    accuracy_decimals: 0
+    filters:
+      - filter_out: nan
+      - lambda: return x * (9.0/5.0) + 32.0;
+    web_server:
+      sorting_group_id: common_system
+
+text_sensor:
+  - platform: uptime
+    name: "Uptime (formatted)"
+    web_server:
+      sorting_group_id: common_system
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"
+      web_server:
+        sorting_group_id: common_system
+    ssid:
+      name: "Connected SSID"
+      web_server:
+        sorting_group_id: common_system
+  - platform: version
+    name: "ESPHome Version"
+    hide_timestamp: true
+    web_server:
+      sorting_group_id: common_system

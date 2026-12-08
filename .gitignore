@@ -1,0 +1,4 @@
+# The v3 web UI script is downloaded per README, not committed
+webserver-v3.min.js
+secrets.yaml
+.DS_Store
