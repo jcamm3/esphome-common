@@ -2,6 +2,11 @@
 
 All notable changes to esphome-common.
 
+## v1.3.2 — 2026-12-11
+
+### Fixed
+- The Victron page (`victron/`) also sets the house tab icon and the phone viewport, through the same small `head()` function as the shared page. Otherwise unchanged from KinDR007's page.
+
 ## v1.3.1 — 2026-12-11
 
 ### Fixed
