@@ -2,30 +2,22 @@
 
 Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look and login, and one set of diagnostics. Change a file here, copy it to each Home Assistant, reinstall the devices, and the whole fleet updates.
 
-**Version 1.2.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 1.3.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## What's in it
 
 | File | What it does |
 |---|---|
-| `web_ui.yaml` | Web server version 3, port 80, digest login (`web_user` / `web_pass`), and the offline theme and front end |
+| `web_ui.yaml` | Web server version 3, port 80, digest login (`web_user` / `web_pass`), and the shared web page (`ui/`) |
 | `system.yaml` | The **📊 System** group: Status, Restart, Safe Mode, Uptime, Uptime (formatted), WiFi Signal, Internal Temperature, IP Address, Connected SSID, ESPHome Version |
-| `theme.css` | Web UI theme (dark slate, steel-blue accent), embedded in each device's flash. Set the header text in `--theme-brand-name`. |
-| `victron/victron-ui.js`, `victron/victron-ui.css` | Victron web page (offline, about 8 kB) for devices that use the VictronMPPT-ESPHOME component. Opt-in per device, see below. |
-| `webserver-v3.min.js` | ESPHome's v3 web UI script, embedded so the page works without internet. **Not in this repo**; download it (below). |
+| `ui/esphome-ui.js`, `ui/esphome-ui.css` | The shared web page every device serves (offline, about 7 kB), adapted from KinDR007's Victron page. See [Web page](#web-page). |
+| `victron/victron-ui.js`, `victron/victron-ui.css` | KinDR007's Victron web page, unmodified (offline, about 8 kB), for devices that use the VictronMPPT-ESPHOME component. Opt-in per device, see below. |
 
 ## Getting Started
 
 1. In each Home Assistant, create a `common/` folder inside the ESPHome config folder (`/config/esphome/common/`).
-2. Copy `web_ui.yaml`, `system.yaml` and `theme.css` into it. Optionally change `--theme-brand-name` at the top of `theme.css` to the name you want in the header bar.
-3. Download the v3 web UI script into the same folder. In **PowerShell**:
-
-   ```powershell
-   Invoke-WebRequest https://oi.esphome.io/v3/www.js -OutFile webserver-v3.min.js
-   ```
-
-   Check that the file starts with JavaScript, not an HTML error page.
-4. Each device YAML loads the packages:
+2. Copy `web_ui.yaml`, `system.yaml` and the `ui/` folder into it (and `victron/` for Victron devices).
+3. Each device YAML loads the packages:
 
    ```yaml
    packages:
@@ -35,24 +27,51 @@ Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look an
 
    The device keeps only its own `web_server: sorting_groups:` and must not define the System entities again.
 
-## Victron web page
+## Web page
 
-`victron/` holds a web page for Victron devices, adapted from [KinDR007/VictronMPPT-ESPHOME](https://github.com/KinDR007/VictronMPPT-ESPHOME) (`web/` on the dev branch, MIT, see [`victron/LICENSE-KinDR007`](victron/LICENSE-KinDR007)). It shows a device picture, the main values with charts, an energy flow, a card per `web_server` sorting group and the log, and keeps KinDR007's colors and layout. Changes from the original: it recognizes the names `PV V`, `Battery V` and `Battery SoC`, shows the SoC gauge for MPPT chargers, and groups entities by their sorting groups.
+Every device that loads `web_ui.yaml` serves the same page, built from `ui/esphome-ui.js` and `ui/esphome-ui.css`. It keeps the look and layout of the Victron page below and works for any device:
 
-A device uses it by overriding two lines next to its `sorting_groups:` and naming its type in `comment`:
+- **Header:** device name, a green/red connection dot, and the rest of the `comment` as a subtitle.
+- **Hero card:** a drawing for the device kind, a state chip (the first text sensor named `...State`, `...Status` or `...Mode`), and the device's first sorting group that has measurements, shown as big tiles with live charts. A `%` value becomes a ring gauge; on a tank the drawing follows it.
+- **One card per sorting group**, in `sorting_weight` order, with switches, selects, number steppers and buttons.
+- **Firmware update** (when the device has `ota: - platform: web_server`) and the **log**.
+
+Choose the drawing by putting `ui:<kind>` at the start of `esphome: comment:`:
+
+| Kind | For |
+|---|---|
+| `ui:tank` | Tank levels |
+| `ui:cold` | Freezers, coolers |
+| `ui:heat` | Dryers, heaters |
+| `ui:air` | Fans, air pressure |
+| `ui:pump` | Pumps, sumps |
+| `ui:water` | Irrigation, flow |
+| `ui:sound` | Sound and light devices |
+| *(none)* | Generic device |
 
 ```yaml
 esphome:
-  comment: "victron:mppt ..."   # mppt, bmv, inverter, orion or charger
+  comment: "ui:tank Water level monitor (XIAO ESP32-C6)"
+```
+
+To control what the hero card shows, give the group you want there the lowest `sorting_weight`.
+
+## Victron web page
+
+`victron/` holds an unmodified copy of the web page from [KinDR007/VictronMPPT-ESPHOME](https://github.com/KinDR007/VictronMPPT-ESPHOME) (`web/` on the dev branch, commit 77cca33, MIT, see [`victron/LICENSE-KinDR007`](victron/LICENSE-KinDR007)). It shows a device picture, the main values with charts, an energy flow, Measurements / Settings / Diagnostics cards and the log. It finds the main values by entity name, so devices use KinDR007's names (`Panel power`, `Battery voltage`, `Battery current`, `Yield today`, ...), and it ignores sorting groups.
+
+A device uses it by naming its type in `comment` and overriding two lines:
+
+```yaml
+esphome:
+  comment: "victron:mppt"   # mppt, bmv, inverter, orion or charger
 
 web_server:
   js_include: "common/victron/victron-ui.js"
   css_include: "common/victron/victron-ui.css"
-  sorting_groups:
-    - ...
 ```
 
-Copy the `victron/` folder into `common/` along with the other files. The login and port still come from `web_ui.yaml`.
+Copy the `victron/` folder into `common/` along with the other files. The login and port still come from `web_ui.yaml`. To update the page, copy `web/victron-ui.js` and `web/victron-ui.css` from KinDR007's repository over these files.
 
 ## IDs other configs can use
 

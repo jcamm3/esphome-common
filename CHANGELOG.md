@@ -2,6 +2,18 @@
 
 All notable changes to esphome-common.
 
+## v1.3.0 — 2026-12-11
+
+### Added
+- `ui/esphome-ui.js` and `ui/esphome-ui.css`: one web page for every device, built on the Victron page's look and layout (KinDR007, MIT). It shows a hero card with the device's main group as tiles with charts, one card per sorting group with controls, firmware update and the log. `ui:<kind>` in `esphome: comment:` picks the device drawing.
+
+### Changed
+- `victron/` is now KinDR007's web page unmodified (dev branch, commit 77cca33). The 1.2.0 changes (jcamm3 entity names, MPPT SoC gauge, sorting-group cards) are removed; the solar monitors (v2.0.0) use KinDR007's entity names instead.
+- `web_ui.yaml` serves the new page instead of ESPHome's stock v3 page. The page is fully offline, icons included.
+
+### Removed
+- `theme.css`, and the download of ESPHome's `webserver-v3.min.js`. Neither is needed any more; delete them from each Home Assistant's `common/` folder.
+
 ## v1.2.0 — 2026-12-11
 
 ### Added

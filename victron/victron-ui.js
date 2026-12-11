@@ -1,8 +1,4 @@
 // Web interface for VictronMPPT-ESPHOME, loaded by web_server js_include.
-// From KinDR007/VictronMPPT-ESPHOME (dev branch, web/victron-ui.js, commit 77cca33), MIT License,
-// Copyright (c) 2021 KinDR007 -- see LICENSE-KinDR007 in this folder.
-// esphome-common changes: matches the jcamm3 entity names (PV V, Battery V, Battery SoC),
-// shows the SoC gauge for MPPT chargers, and builds one card per web_server sorting group.
 // Talks to the ESPHome web_server v3 backend: GET /events (SSE), POST /<domain>/<name>/<action>.
 // The device family comes from `esphome: comment: "victron:<family>"` or is guessed from the entities.
 
@@ -51,10 +47,10 @@ const ICON = {
 // Entity roles, matched against sensor names (lower case)
 const ROLE = {
   pv_power: /panel power|pv power|solar power/,
-  pv_voltage: /panel voltage|pv voltage|^pv v$/,
-  bat_v: /^battery voltage$|^battery v$|^output voltage$|^voltage$/,
+  pv_voltage: /panel voltage|pv voltage/,
+  bat_v: /^battery voltage$|^output voltage$|^voltage$/,
   bat_i: /^battery current$|^output current$|^current$/,
-  soc: /state of charge|^soc$|^battery soc$/,
+  soc: /state of charge|^soc$/,
   ttg: /time to go/,
   power: /^power$|battery power|instantaneous power/,
   yield_today: /yield today/,
@@ -67,7 +63,7 @@ const ROLE = {
 };
 // title, metric roles with colour, flow [from, to, role of the arrow value]
 const FAMILY = {
-  mppt: { title: "Solar charger", gauge: "soc", m: [["pv_power", "solar"], ["bat_v", "bat"], ["bat_i", "bat"], ["yield_today", "solar"]], flow: [["Solar", ICON.sun, "pv_power", "pv_voltage"], ["Battery", ICON.bat, "bat_v", "bat_i"], "solar"] },
+  mppt: { title: "Solar charger", m: [["pv_power", "solar"], ["bat_v", "bat"], ["bat_i", "bat"], ["yield_today", "solar"]], flow: [["Solar", ICON.sun, "pv_power", "pv_voltage"], ["Battery", ICON.bat, "bat_v", "bat_i"], "solar"] },
   bmv: { title: "Battery monitor", gauge: "soc", m: [["bat_v", "bat"], ["bat_i", "bat"], ["power", "blue"], ["ttg", "blue"]] },
   inverter: { title: "Inverter", m: [["ac_p", "ac"], ["ac_v", "ac"], ["ac_i", "ac"], ["bat_v", "bat"]], flow: [["Battery", ICON.bat, "bat_v", null], ["AC loads", ICON.ac, "ac_p", "ac_v"], "ac"] },
   orion: { title: "DC-DC charger", m: [["in_p", "solar"], ["in_v", "solar"], ["bat_v", "bat"], ["bat_i", "bat"]], flow: [["Input", ICON.bolt, "in_p", "in_v"], ["Battery", ICON.bat, "bat_v", "bat_i"], "bat"] },
@@ -79,8 +75,6 @@ let cfg = { title: document.title || "Victron" };
 let built = false;
 let rebuild = 0;
 let family = null;
-// Sorting groups from web_server: sorting_groups (name -> weight), sent once after connecting
-const groups = new Map();
 
 function guessFamily() {
   const m = /victron:(\w+)/.exec(cfg.comment || "");
@@ -309,24 +303,7 @@ function build() {
   }
 
   const rest = [...ents.values()].filter((e) => !used.has(e));
-  // Entities in a sorting group get one card per group, ordered by the group and entity weights
-  const w = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0);
-  const byGroup = new Map();
-  for (const e of rest) {
-    if (!e.group) continue;
-    if (!byGroup.has(e.group)) byGroup.set(e.group, []);
-    byGroup.get(e.group).push(e);
-  }
-  [...byGroup.keys()]
-    .sort((a, b) => w(groups.get(a)) - w(groups.get(b)))
-    .forEach((g) => {
-      const list = byGroup.get(g).sort((a, b) => w(a.weight) - w(b.weight));
-      for (const e of list) used.add(e);
-      main.append(card(g, list.map(row)));
-    });
-  // Anything without a group falls back to the standard cards
   const isCtrl = (e) => ["switch", "select", "number", "button"].includes(e.domain);
-  rest.splice(0, rest.length, ...rest.filter((e) => !used.has(e)));
   const live = rest.filter((e) => !isCtrl(e) && e.cat !== 2);
   const ctrl = rest.filter((e) => isCtrl(e) && e.cat !== 2);
   const diag = rest.filter((e) => e.cat === 2);
@@ -406,7 +383,7 @@ function onState(ev) {
   // After a reconnect the backend sends every entity again with its details
   const resent = d.domain && e.hist.length > 0;
   if (d.domain) {
-    Object.assign(e, { uom: d.uom, cat: d.entity_category, opts: d.option, min: d.min_value, max: d.max_value, step: d.step, group: d.sorting_group, weight: d.sorting_weight });
+    Object.assign(e, { uom: d.uom, cat: d.entity_category, opts: d.option, min: d.min_value, max: d.max_value, step: d.step });
   }
   e.value = d.value;
   e.state = d.state;
@@ -436,10 +413,6 @@ function connect() {
   es.addEventListener("ping", (ev) => {
     if (ev.data) Object.assign(cfg, JSON.parse(ev.data));
     setConn(true);
-  });
-  es.addEventListener("sorting_group", (ev) => {
-    const g = JSON.parse(ev.data);
-    groups.set(g.name, g.sorting_weight);
   });
   es.addEventListener("state", onState);
   es.addEventListener("log", onLog);
