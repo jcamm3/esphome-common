@@ -2,6 +2,13 @@
 
 All notable changes to esphome-common.
 
+## v2.0.0 — 2026-12-11
+
+### Changed (breaking)
+- `system.yaml` defines five core groups every device uses: **Measurements** (10), **Controls** (20), **Settings** (30), **Device** (40) and **Diagnostics** (50), plus an optional **Board I/O** (45) for spare relays and inputs. Devices add their own groups only between them (README: Group layout).
+- The **System** group is gone: Restart and Safe Mode are in Device, the read-outs (Status, Uptime, WiFi Signal, Internal Temperature, IP Address, Connected SSID, ESPHome Version) in Diagnostics.
+- `common_system` is renamed `common_diagnostics`. Devices that reference `common_system` must be updated together with this release; every jcamm3 device repo is.
+
 ## v1.5.0 — 2026-12-11
 
 ### Added

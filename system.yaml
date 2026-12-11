@@ -1,47 +1,58 @@
 # =============================================================================
-#  Shared System diagnostics
+#  Shared web page groups and System entities
 #  Include from each device with:
 #      packages:
 #        web_ui: !include common/web_ui.yaml
 #        system: !include common/system.yaml
 #
-#  Every device gets the same "System" group in the web UI and the same
-#  diagnostic entities in Home Assistant. The device's own YAML must not
-#  define these platforms again (status, restart, uptime, wifi_signal,
+#  Defines the core web page groups every device uses (Measurements,
+#  Controls, Settings, Device, Board I/O, Diagnostics) and the shared System
+#  entities: Restart and Safe Mode in Device, the read-outs in Diagnostics.
+#  The device's own YAML must not define these platforms again (status, restart, uptime, wifi_signal,
 #  internal_temperature, wifi_info, version).
 #  Requires: a `time:` is not needed; works on ESP32, ESP32-C3/C6/S3.
 # =============================================================================
 
 web_server:
   sorting_groups:
-    # Device: controls for the board itself (power switch, OLED, onboard or
-    # status LED, buzzer, night mode, boot button). The device YAML puts those
-    # entities here with `sorting_group_id: common_device`. Shown just before
-    # System; the device's own Settings group (what the device does:
-    # setpoints, thresholds, calibration) uses sorting_weight 40.
+    # The five core groups every device uses, in this order. A device may add
+    # its own group between two core groups (sorting_weight in between, e.g.
+    # 15 for Alerts after Measurements); see the README's group layout.
+    - id: common_measurements
+      name: "Measurements"    # readings, states, alarms; the top card's tiles
+      sorting_weight: 10
+    - id: common_controls
+      name: "Controls"        # what you operate day to day
+      sorting_weight: 20
+    - id: common_settings
+      name: "Settings"        # setpoints, thresholds, calibration, sizes
+      sorting_weight: 30
     - id: common_device
-      name: "Device"
+      name: "Device"          # the board: power, OLED, LEDs, buzzer, night mode, restart
+      sorting_weight: 40
+    - id: common_board_io
+      name: "Board I/O"       # optional: spare relays and inputs on the board
       sorting_weight: 45
-    - id: common_system
-      name: "System"
+    - id: common_diagnostics
+      name: "Diagnostics"     # uptime, Wi-Fi, IP, version, raw values
       sorting_weight: 50
 
 binary_sensor:
   - platform: status
     name: "Status"
     web_server:
-      sorting_group_id: common_system
+      sorting_group_id: common_diagnostics
 
 button:
   - platform: restart
     id: restart_button
     name: "Restart"
     web_server:
-      sorting_group_id: common_system
+      sorting_group_id: common_device
   - platform: safe_mode
     name: "Safe Mode"
     web_server:
-      sorting_group_id: common_system
+      sorting_group_id: common_device
 
 sensor:
   - platform: uptime
@@ -49,13 +60,13 @@ sensor:
     id: uptime_s
     update_interval: 60s
     web_server:
-      sorting_group_id: common_system
+      sorting_group_id: common_diagnostics
   - platform: wifi_signal
     id: wifi_signal_db
     name: "WiFi Signal"
     update_interval: 60s
     web_server:
-      sorting_group_id: common_system
+      sorting_group_id: common_diagnostics
   - platform: internal_temperature
     name: "Internal Temperature"
     unit_of_measurement: "°F"
@@ -64,24 +75,24 @@ sensor:
       - filter_out: nan
       - lambda: return x * (9.0/5.0) + 32.0;
     web_server:
-      sorting_group_id: common_system
+      sorting_group_id: common_diagnostics
 
 text_sensor:
   - platform: uptime
     name: "Uptime (formatted)"
     web_server:
-      sorting_group_id: common_system
+      sorting_group_id: common_diagnostics
   - platform: wifi_info
     ip_address:
       name: "IP Address"
       web_server:
-        sorting_group_id: common_system
+        sorting_group_id: common_diagnostics
     ssid:
       name: "Connected SSID"
       web_server:
-        sorting_group_id: common_system
+        sorting_group_id: common_diagnostics
   - platform: version
     name: "ESPHome Version"
     hide_timestamp: true
     web_server:
-      sorting_group_id: common_system
+      sorting_group_id: common_diagnostics

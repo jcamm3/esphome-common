@@ -2,14 +2,14 @@
 
 Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look and login, and one set of diagnostics. Change a file here, copy it to each Home Assistant, reinstall the devices, and the whole fleet updates.
 
-**Version 1.5.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 2.0.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## What's in it
 
 | File | What it does |
 |---|---|
 | `web_ui.yaml` | Web server version 3, port 80, digest login (`web_user` / `web_pass`), and the shared web page (`ui/`) |
-| `system.yaml` | The **Device** group (empty until a device puts its board controls there) and the **System** group: Status, Restart, Safe Mode, Uptime, Uptime (formatted), WiFi Signal, Internal Temperature, IP Address, Connected SSID, ESPHome Version |
+| `system.yaml` | The core web page groups (see [Group layout](#group-layout)) and the shared System entities: Status, Restart, Safe Mode, Uptime, Uptime (formatted), WiFi Signal, Internal Temperature, IP Address, Connected SSID, ESPHome Version |
 | `ui/esphome-ui.js`, `ui/esphome-ui.css` | The shared web page every device serves (offline, about 7 kB), adapted from KinDR007's Victron page. See [Web page](#web-page). |
 | `esphome_led_effects/` | LED effects for addressable LED strings, used by the scarecrow. Mostly from soundstorm/esphome_led_effects (GPL v3, not MIT); see its [README](esphome_led_effects/README.md). |
 | `victron/victron-ui.js`, `victron/victron-ui.css` | KinDR007's Victron web page, plus the house tab icon and phone viewport (offline, about 8 kB), for devices that use the VictronMPPT-ESPHOME component. Opt-in per device, see below. |
@@ -59,16 +59,28 @@ To control what the hero card shows, give the group you want there the lowest `s
 
 ### Group layout
 
-Every device ends with the same three groups, after its own:
+`system.yaml` defines the core groups. Every device uses them, in this order; a card with no entities is not shown:
 
-| Weight | Group | What goes in it |
-|---|---|---|
-| below 40 | the device's own groups | readings, controls and alerts for what the device does |
-| 40 | **Settings** (defined by the device) | setpoints, thresholds, calibration, schedules, sizes |
-| 45 | **Device** (`common_device`) | the board itself: power switch, OLED, onboard/status LED, buzzer, night mode, boot button |
-| 50 | **System** (`common_system`) | uptime, Wi-Fi, IP address, ESPHome version, Restart, Safe Mode |
+| Weight | Group | ID | What goes in it |
+|---|---|---|---|
+| 10 | **Measurements** | `common_measurements` | readings, states, alarms. The top card's tiles are its first readings, so give the main values the lowest entity `sorting_weight`. |
+| 20 | **Controls** | `common_controls` | what you operate day to day: relays, valves, start/stop, sounds |
+| 30 | **Settings** | `common_settings` | setpoints, thresholds, calibration, schedules, sizes |
+| 40 | **Device** | `common_device` | the board itself: power switch, OLED, onboard/status LED, buzzer, night mode, boot button, Restart, Safe Mode |
+| 45 | **Board I/O** | `common_board_io` | optional: spare relays and inputs on the board, not used by the device |
+| 50 | **Diagnostics** | `common_diagnostics` | uptime, Wi-Fi, IP, ESPHome version, internal temperature, raw sensor values, calibration read-backs |
 
-Give every entity a group. Any entity without one lands in an "Other readings", "Other controls" or "Other diagnostics" card at the end.
+The page always ends with **Firmware update** and **Log**.
+
+A device may add its own group when a core card would pass about 12 entries and part of it is a topic of its own, or for alerts. Define it in the device YAML with a weight just after the core group it comes from:
+
+| Weight | Typical device groups |
+|---|---|
+| 15 | after Measurements: `Alerts` (alert states and their thresholds and sounds), topic groups such as `Drying` or `Water Usage` |
+| 25 | after Controls: `Zones`, `Sample Checks`, `Sound Effects` |
+| 35 | after Settings: `Schedules` |
+
+Plain names, no emoji icons, never a core group's name. Give every entity a group; any entity without one lands in an "Other readings", "Other controls" or "Other diagnostics" card at the end.
 
 ## Victron web page
 
@@ -94,8 +106,7 @@ Copy the `victron/` folder into `common/` along with the other files. The login 
 | `restart_button` | Restart button (for example, from a physical button's `on_press`) |
 | `uptime_s` | Uptime sensor, in seconds |
 | `wifi_signal_db` | WiFi Signal sensor, in dBm |
-| `common_device` | The Device sorting group (weight 45), for controls of the board itself: power switch, OLED, onboard/status LED, buzzer, night mode, boot button |
-| `common_system` | The System sorting group (weight 50), for device entities that belong there |
+| `common_measurements`, `common_controls`, `common_settings`, `common_device`, `common_board_io`, `common_diagnostics` | The core sorting groups (see [Group layout](#group-layout)) |
 
 ## License
 
