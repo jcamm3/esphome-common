@@ -5,7 +5,7 @@
 #        web_ui: !include common/web_ui.yaml
 #        system: !include common/system.yaml
 #
-#  Every device gets the same "📊 System" group in the web UI and the same
+#  Every device gets the same "System" group in the web UI and the same
 #  diagnostic entities in Home Assistant. The device's own YAML must not
 #  define these platforms again (status, restart, uptime, wifi_signal,
 #  internal_temperature, wifi_info, version).
@@ -15,7 +15,7 @@
 web_server:
   sorting_groups:
     - id: common_system
-      name: "📊 System"
+      name: "System"
       sorting_weight: 50
 
 binary_sensor:

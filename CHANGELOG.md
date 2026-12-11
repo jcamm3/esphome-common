@@ -2,6 +2,11 @@
 
 All notable changes to esphome-common.
 
+## v1.3.3 — 2026-12-11
+
+### Changed
+- The System group is named `System` (no `📊` icon), matching the device section headers, which no longer have emoji icons.
+
 ## v1.3.2 — 2026-12-11
 
 ### Fixed
