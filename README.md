@@ -2,14 +2,14 @@
 
 Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look and login, and one set of diagnostics. Change a file here, copy it to each Home Assistant, reinstall the devices, and the whole fleet updates.
 
-**Version 1.4.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 1.5.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## What's in it
 
 | File | What it does |
 |---|---|
 | `web_ui.yaml` | Web server version 3, port 80, digest login (`web_user` / `web_pass`), and the shared web page (`ui/`) |
-| `system.yaml` | The **System** group: Status, Restart, Safe Mode, Uptime, Uptime (formatted), WiFi Signal, Internal Temperature, IP Address, Connected SSID, ESPHome Version |
+| `system.yaml` | The **Device** group (empty until a device puts its board controls there) and the **System** group: Status, Restart, Safe Mode, Uptime, Uptime (formatted), WiFi Signal, Internal Temperature, IP Address, Connected SSID, ESPHome Version |
 | `ui/esphome-ui.js`, `ui/esphome-ui.css` | The shared web page every device serves (offline, about 7 kB), adapted from KinDR007's Victron page. See [Web page](#web-page). |
 | `esphome_led_effects/` | LED effects for addressable LED strings, used by the scarecrow. Mostly from soundstorm/esphome_led_effects (GPL v3, not MIT); see its [README](esphome_led_effects/README.md). |
 | `victron/victron-ui.js`, `victron/victron-ui.css` | KinDR007's Victron web page, plus the house tab icon and phone viewport (offline, about 8 kB), for devices that use the VictronMPPT-ESPHOME component. Opt-in per device, see below. |
@@ -57,6 +57,19 @@ esphome:
 
 To control what the hero card shows, give the group you want there the lowest `sorting_weight`.
 
+### Group layout
+
+Every device ends with the same three groups, after its own:
+
+| Weight | Group | What goes in it |
+|---|---|---|
+| below 40 | the device's own groups | readings, controls and alerts for what the device does |
+| 40 | **Settings** (defined by the device) | setpoints, thresholds, calibration, schedules, sizes |
+| 45 | **Device** (`common_device`) | the board itself: power switch, OLED, onboard/status LED, buzzer, night mode, boot button |
+| 50 | **System** (`common_system`) | uptime, Wi-Fi, IP address, ESPHome version, Restart, Safe Mode |
+
+Give every entity a group. Any entity without one lands in an "Other readings", "Other controls" or "Other diagnostics" card at the end.
+
 ## Victron web page
 
 `victron/` holds a copy of the web page from [KinDR007/VictronMPPT-ESPHOME](https://github.com/KinDR007/VictronMPPT-ESPHOME) (`web/` on the dev branch, commit 77cca33, MIT, see [`victron/LICENSE-KinDR007`](victron/LICENSE-KinDR007)). It shows a device picture, the main values with charts, an energy flow, Measurements / Settings / Diagnostics cards and the log. The only change is a small `head()` function at the end that sets the house tab icon and the phone viewport, as the shared page does. It finds the main values by entity name, so devices use KinDR007's names (`Panel power`, `Battery voltage`, `Battery current`, `Yield today`, ...), and it ignores sorting groups.
@@ -81,7 +94,8 @@ Copy the `victron/` folder into `common/` along with the other files. The login 
 | `restart_button` | Restart button (for example, from a physical button's `on_press`) |
 | `uptime_s` | Uptime sensor, in seconds |
 | `wifi_signal_db` | WiFi Signal sensor, in dBm |
-| `common_system` | The System sorting group, for device entities that belong there |
+| `common_device` | The Device sorting group (weight 45), for controls of the board itself: power switch, OLED, onboard/status LED, buzzer, night mode, boot button |
+| `common_system` | The System sorting group (weight 50), for device entities that belong there |
 
 ## License
 

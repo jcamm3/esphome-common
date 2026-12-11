@@ -2,6 +2,14 @@
 
 All notable changes to esphome-common.
 
+## v1.5.0 — 2026-12-11
+
+### Added
+- `system.yaml`: a **Device** sorting group (`common_device`, weight 45) for controls of the board itself, shown between the device's Settings (weight 40) and System (50). README documents the group layout.
+
+### Changed
+- Web page: entities without a sorting group land in "Other readings", "Other controls" or "Other diagnostics" cards; the old "Settings" fallback card duplicated each device's own Settings group.
+
 ## v1.4.0 — 2026-12-11
 
 ### Added

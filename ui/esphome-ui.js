@@ -283,9 +283,9 @@ function build() {
   const live = rest.filter((e) => !isCtrl(e) && e.cat !== 2);
   const ctrl = rest.filter((e) => isCtrl(e) && e.cat !== 2);
   const diag = rest.filter((e) => e.cat === 2);
-  if (live.length) main.append(card("Measurements", live.map(row)));
-  if (ctrl.length) main.append(card("Settings", ctrl.map(row)));
-  if (diag.length) main.append(card("Diagnostics", diag.map(row)));
+  if (live.length) main.append(card("Other readings", live.map(row)));
+  if (ctrl.length) main.append(card("Other controls", ctrl.map(row)));
+  if (diag.length) main.append(card("Other diagnostics", diag.map(row)));
 
   if (cfg.ota) main.append(otaCard());
   const logCard = $("section", "card wide");

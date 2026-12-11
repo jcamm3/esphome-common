@@ -14,6 +14,14 @@
 
 web_server:
   sorting_groups:
+    # Device: controls for the board itself (power switch, OLED, onboard or
+    # status LED, buzzer, night mode, boot button). The device YAML puts those
+    # entities here with `sorting_group_id: common_device`. Shown just before
+    # System; the device's own Settings group (what the device does:
+    # setpoints, thresholds, calibration) uses sorting_weight 40.
+    - id: common_device
+      name: "Device"
+      sorting_weight: 45
     - id: common_system
       name: "System"
       sorting_weight: 50
