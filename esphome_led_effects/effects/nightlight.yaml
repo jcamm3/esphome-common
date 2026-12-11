@@ -1,0 +1,29 @@
+addressable_lambda:
+  name: "Nightlight"
+  update_interval: 1s
+  lambda: |-
+    static int step = 0;
+    static int led = 60;
+    if(initial_run) {
+      it.range(0, 55) = ESPColor(0, 0, 0);
+      it.range(56, 59) = ESPColor(255, 153, 51);
+      step = 0;
+      led = 60;
+    }
+    if (led > 4 && step < 1) {
+      it[led] = ESPColor(0, 0, 0);
+      it[led - 4] = ESPColor(255, 153, 51);
+      led = led - 1;
+    }
+    if(led <= 4 && step < 1){
+       it.range(1, 4) = ESPColor(255, 153, 51);
+       it.range(5, 60) = ESPColor(0, 0, 0);
+       step = step + 4;
+    }
+    if(led <= 4 && step >= 1){
+       it[step] = ESPColor(255, 153, 51);
+       step = step + 1;
+    }
+    if(led <= 4 && step == 59){
+       it.all() = ESPColor(255, 153, 51);
+    }

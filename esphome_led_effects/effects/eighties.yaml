@@ -1,0 +1,15 @@
+addressable_lambda:
+  name: "Eighties"
+  update_interval: 10s
+  lambda: |-
+	for (int i = it.size() - 1; i > 0; i--) {
+	  switch(i%5)
+	  {
+		case 0: it[i] = ESPColor (0xff, 0x00, 0x00); break; // red
+        case 1: it[i] = ESPColor (0xff, 0xd0, 0x00); break; // yellow?
+        case 2: it[i] = ESPColor (0x00, 0x00, 0xff); break; // blue
+        case 3: it[i] = ESPColor (0x00, 0xff, 0x00); break; // green
+		case 4: it[i] = ESPColor (0xff, 0xff, 0xdf); break; // white
+        default: it[i] = ESPColor (0x80, 0x80, 0x80); break;
+	  }
+	}

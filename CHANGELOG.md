@@ -2,6 +2,11 @@
 
 All notable changes to esphome-common.
 
+## v1.4.0 — 2026-12-11
+
+### Added
+- `esphome_led_effects/`: LED effects for addressable LED strings, moved here so they are shared like the other common files. 12 are unmodified from soundstorm/esphome_led_effects (GPL v3, license in the folder); 7 are not from that repository. Devices include them from `common/esphome_led_effects/effects/`.
+
 ## v1.3.3 — 2026-12-11
 
 ### Changed
