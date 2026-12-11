@@ -2,7 +2,7 @@
 
 Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look and login, and one set of diagnostics. Change a file here, copy it to each Home Assistant, reinstall the devices, and the whole fleet updates.
 
-**Version 1.3.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 1.3.1** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## What's in it
 

@@ -2,6 +2,12 @@
 
 All notable changes to esphome-common.
 
+## v1.3.1 — 2026-12-11
+
+### Fixed
+- The shared page sets the white house tab icon, as ESPHome's stock page does; tabs showed a globe after the switch to the new page.
+- The shared page sets the phone viewport, so it uses the phone layout instead of a shrunken desktop page.
+
 ## v1.3.0 — 2026-12-11
 
 ### Added

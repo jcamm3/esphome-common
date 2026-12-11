@@ -404,6 +404,26 @@ function connect() {
   };
 }
 
+// Phone layout and the white house tab icon, as on ESPHome's stock page
+// (the page web_server serves has an empty icon link and no viewport tag)
+function head() {
+  if (!document.querySelector("meta[name=viewport]")) {
+    const m = $("meta");
+    m.name = "viewport";
+    m.content = "width=device-width, initial-scale=1";
+    document.head.append(m);
+  }
+  let icon = document.querySelector("link[rel~='icon']");
+  if (!icon) {
+    icon = $("link");
+    icon.rel = "icon";
+    document.head.append(icon);
+  }
+  icon.href =
+    'data:image/svg+xml,<svg width="32" height="32" xmlns="http://www.w3.org/2000/svg"><style>path{stroke-width:1;fill:black;stroke:black;stroke-linecap:round;stroke-linejoin:round}@media (prefers-color-scheme:dark){path{fill:white;stroke:white}}</style><path d="M1.3 18H5v10h21.8V18h3.7l-3.7-3.7V7.8h-2.4V12l-8.7-8.7L1.3 18Z"/></svg>';
+}
+
+head();
 connect();
 // The backend sends every entity once with its details right after connecting
 setTimeout(() => {
