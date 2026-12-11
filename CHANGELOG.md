@@ -2,6 +2,11 @@
 
 All notable changes to esphome-common.
 
+## v1.2.0 — 2026-12-11
+
+### Added
+- `victron/`: a web page for Victron devices, adapted from [KinDR007/VictronMPPT-ESPHOME](https://github.com/KinDR007/VictronMPPT-ESPHOME) (`web/`, dev branch, MIT). Changes: it recognizes the entity names `PV V`, `Battery V` and `Battery SoC`, shows the SoC gauge for MPPT chargers, and builds one card per `web_server` sorting group. Devices opt in by overriding `js_include` and `css_include`; every other device keeps the shared page and theme.
+
 ## v1.1.0 — 2026-12-10
 
 ### Changed
