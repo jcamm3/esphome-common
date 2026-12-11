@@ -2,14 +2,14 @@
 
 Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look and login, and one set of diagnostics. Change a file here, copy it to each Home Assistant, reinstall the devices, and the whole fleet updates.
 
-**Version 2.0.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 2.1.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## What's in it
 
 | File | What it does |
 |---|---|
 | `web_ui.yaml` | Web server version 3, port 80, digest login (`web_user` / `web_pass`), and the shared web page (`ui/`) |
-| `system.yaml` | The core web page groups (see [Group layout](#group-layout)) and the shared System entities: Status, Restart, Safe Mode, Uptime, Uptime (formatted), WiFi Signal, Internal Temperature, IP Address, Connected SSID, ESPHome Version |
+| `system.yaml` | The core web page groups (see [Group layout](#group-layout)) and the shared System entities: Status, Restart, Safe Mode, Uptime, WiFi Signal, Internal Temperature, IP Address, ESPHome Version |
 | `ui/esphome-ui.js`, `ui/esphome-ui.css` | The shared web page every device serves (offline, about 7 kB), adapted from KinDR007's Victron page. See [Web page](#web-page). |
 | `esphome_led_effects/` | LED effects for addressable LED strings, used by the scarecrow. Mostly from soundstorm/esphome_led_effects (GPL v3, not MIT); see its [README](esphome_led_effects/README.md). |
 | `victron/victron-ui.js`, `victron/victron-ui.css` | KinDR007's Victron web page, plus the house tab icon and phone viewport (offline, about 8 kB), for devices that use the VictronMPPT-ESPHOME component. Opt-in per device, see below. |

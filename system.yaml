@@ -78,17 +78,9 @@ sensor:
       sorting_group_id: common_diagnostics
 
 text_sensor:
-  - platform: uptime
-    name: "Uptime (formatted)"
-    web_server:
-      sorting_group_id: common_diagnostics
   - platform: wifi_info
     ip_address:
       name: "IP Address"
-      web_server:
-        sorting_group_id: common_diagnostics
-    ssid:
-      name: "Connected SSID"
       web_server:
         sorting_group_id: common_diagnostics
   - platform: version

@@ -2,6 +2,14 @@
 
 All notable changes to esphome-common.
 
+## v2.1.0 — 2026-12-11
+
+### Removed
+- `system.yaml`: Uptime (formatted) and Connected SSID. Uptime remains, and the web page now shows it as "3d 4h". Status stays (Home Assistant dashboards use it).
+
+### Upgrading
+- Delete the two entities from each device in Home Assistant once its new firmware is installed.
+
 ## v2.0.0 — 2026-12-11
 
 ### Changed (breaking)

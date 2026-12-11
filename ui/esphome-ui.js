@@ -72,6 +72,13 @@ function fmt(e) {
   if (e.domain === "sensor" || e.domain === "number") {
     const v = Number(e.value);
     if (e.value == null || Number.isNaN(v) || e.state === "NA") return null;
+    // Durations in seconds (uptime): 3d 4h, 4h 05m, 5m
+    if (e.uom === "s" && v >= 60) {
+      const d = Math.floor(v / 86400);
+      const h = Math.floor((v % 86400) / 3600);
+      const m = Math.floor((v % 3600) / 60);
+      return [d ? `${d}d ${h}h` : h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m`, ""];
+    }
     if (e.uom === "min" && Math.abs(v) >= 60) {
       const m = Math.round(Math.abs(v));
       return [`${v < 0 ? "-" : ""}${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}`, "min"];
