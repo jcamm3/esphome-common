@@ -2,6 +2,11 @@
 
 All notable changes to esphome-common.
 
+## v2.4.0 — 2026-12-12
+
+### Fixed
+- Web page: long text values no longer run past the card edge. A text value over 32 characters (a summary or message) gets its own full-width line under its name and wraps; shorter text stays on the right and wraps there if needed.
+
 ## v2.3.0 — 2026-12-12
 
 ### Added

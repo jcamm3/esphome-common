@@ -18,6 +18,7 @@ const $ = (tag, cls, html) => {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const HIST = 180;
 const HERO_MAX = 4;
+const LONG_TEXT = 32; // characters: a longer text value goes on its own line
 
 // Device drawings: plain shapes in the shared palette
 const box = (body) =>
@@ -211,6 +212,7 @@ function row(e) {
   const range = rangeText(e);
   if (range) n.append($("span", null, esc(range)));
   r.append(n);
+  if (e.domain === "text_sensor") r.classList.add("txt");
   if (CTRL.includes(e.domain)) {
     r.append(control(e));
   } else {
@@ -333,6 +335,8 @@ function paint(e) {
       } else {
         u.v.innerHTML = f ? `${esc(f[0])}${f[1] ? `<small>${esc(f[1])}</small>` : ""}` : '<span class="na">–</span>';
         if (e.domain === "binary_sensor") u.v.classList.toggle("on", !!e.value);
+        // Long text (a summary or message) gets its own full-width line under the name
+        if (e.domain === "text_sensor") u.v.parentElement.classList.toggle("long", (f ? f[0] : "").length > LONG_TEXT);
       }
     }
     if (u.svg) spark(e, u.svg);
