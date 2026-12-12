@@ -6,8 +6,9 @@
 #        system: !include common/system.yaml
 #
 #  Defines the core web page groups every device uses (Measurements,
-#  Controls, Settings, Device, Board I/O, Diagnostics) and the shared System
-#  entities: Restart and Safe Mode in Device, the read-outs in Diagnostics.
+#  Controls, Settings, Device, Board I/O, Diagnostics), the shared System
+#  entities (Restart and Safe Mode in Device, the read-outs in Diagnostics), and
+#  `api: reboot_timeout: 0s` so a device keeps running when Home Assistant is down.
 #  The device's own YAML must not define these platforms again (status, restart, uptime, wifi_signal,
 #  internal_temperature, wifi_info, the `Version` template).
 #  Requires: a `time:` is not needed; works on ESP32, ESP32-C3/C6/S3.
@@ -36,6 +37,13 @@ web_server:
     - id: common_diagnostics
       name: "Diagnostics"     # uptime, Wi-Fi, IP, version, raw values
       sorting_weight: 50
+
+# Keep running when Home Assistant is unreachable. ESPHome's default reboots a
+# device after 15 minutes without a Home Assistant connection, which resets its
+# relays and outputs. These devices work on their own, so they stay up instead.
+# Merges with the device's own `api:` block (its encryption key and actions).
+api:
+  reboot_timeout: 0s
 
 binary_sensor:
   - platform: status

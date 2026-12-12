@@ -2,6 +2,11 @@
 
 All notable changes to esphome-common.
 
+## v2.5.0 — 2026-12-12
+
+### Changed
+- `system.yaml` sets `api: reboot_timeout: 0s`, so no device reboots when Home Assistant is unreachable. ESPHome's default rebooted after 15 minutes without Home Assistant, which reset relays and outputs. It merges with each device's own `api:` block.
+
 ## v2.4.0 — 2026-12-12
 
 ### Fixed
