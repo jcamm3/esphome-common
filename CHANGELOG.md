@@ -2,6 +2,11 @@
 
 All notable changes to esphome-common.
 
+## v2.3.0 — 2026-12-12
+
+### Added
+- Web page: every number setting shows its allowed range in small text under its name (for example "Range 35–45 °F"), taken from the entity's `min_value` / `max_value`. A value that stops at a limit is now clearly a set limit.
+
 ## v2.2.0 — 2026-12-12
 
 ### Changed

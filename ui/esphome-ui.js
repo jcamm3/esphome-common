@@ -198,9 +198,19 @@ function control(e) {
   return box;
 }
 
+// Allowed range of a number setting, e.g. "Range 35–45 °F", shown in small text under its name
+// so a value that stops at a limit is clearly a set limit.
+const rangeText = (e) => {
+  if (e.domain !== "number" || e.min == null || e.max == null) return "";
+  return `Range ${Number(e.min)}–${Number(e.max)}${e.uom ? ` ${e.uom}` : ""}`;
+};
+
 function row(e) {
   const r = $("div", "row");
-  r.append($("div", "n", esc(e.name)));
+  const n = $("div", "n", esc(e.name));
+  const range = rangeText(e);
+  if (range) n.append($("span", null, esc(range)));
+  r.append(n);
   if (CTRL.includes(e.domain)) {
     r.append(control(e));
   } else {
