@@ -1,0 +1,58 @@
+# =============================================================================
+#  Shared Power Switch
+#  Include from a device with:
+#      packages:
+#        power: !include common/power.yaml
+#
+#  "Power Switch", first row of Controls on every device. Off pauses the
+#  device; on puts it back as it was. Readings keep reporting either way, so
+#  Home Assistant history has no gaps.
+#
+#  Starts on for a new or wiped board, then remembers its last setting across
+#  reboots and power cuts. Set up late (setup_priority -100) so the device's
+#  displays, lights and outputs exist before power_off or power_on runs at boot.
+#
+#  The device defines what pausing means, in two scripts with these ids:
+#    power_off  Silence alerts and the buzzer, turn off displays and outputs,
+#               show red on the status LED where the board can. Before turning
+#               things off, save which were on into power_saved (one bit each),
+#               but only while power_saved_pending is false; then set it true.
+#    power_on   Undo power_off. If power_saved_pending is true, turn back on
+#               what power_saved records and set power_saved_pending false.
+#  The pending flag makes a reboot while paused keep the saved state rather
+#  than overwrite it with "everything off", and stops an old snapshot from
+#  being replayed on a later boot.
+#  Device logic that must stop while paused checks id(power_switch).state.
+# =============================================================================
+
+globals:
+  - id: power_saved            # what power_off turned off, one bit per item (device-defined)
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: power_saved_pending    # true from power_off until power_on has restored power_saved
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+
+switch:
+  - platform: template
+    name: "Power Switch"
+    id: power_switch
+    icon: "mdi:power"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    setup_priority: -100
+    on_turn_off:
+      - logger.log:
+          level: WARN
+          format: "Power Switch off: device paused"
+      - script.execute: power_off
+    on_turn_on:
+      - logger.log:
+          level: INFO
+          format: "Power Switch on: device running"
+      - script.execute: power_on
+    web_server:
+      sorting_group_id: common_controls
+      sorting_weight: 0          # first row of Controls

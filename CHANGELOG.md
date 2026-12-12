@@ -2,6 +2,11 @@
 
 All notable changes to esphome-common.
 
+## v2.6.0 — 2026-12-12
+
+### Added
+- `power.yaml`: the shared **Power Switch**, first row of Controls. Off pauses the device, on puts it back as it was; it starts on for a new board and remembers its setting across reboots. Each device defines what pausing means in its `power_off` and `power_on` scripts. See the README's Power Switch section.
+
 ## v2.5.0 — 2026-12-12
 
 ### Changed

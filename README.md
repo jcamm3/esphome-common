@@ -2,7 +2,7 @@
 
 Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look and login, and one set of diagnostics. Change a file here, copy it to each Home Assistant, reinstall the devices, and the whole fleet updates.
 
-**Version 2.5.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 2.6.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## What's in it
 
@@ -10,6 +10,7 @@ Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look an
 |---|---|
 | `web_ui.yaml` | Web server version 3, port 80, digest login (`web_user` / `web_pass`), and the shared web page (`ui/`) |
 | `system.yaml` | The core web page groups (see [Group layout](#group-layout)) and the shared System entities: Status, Restart, Safe Mode, Uptime, WiFi Signal, Internal Temperature, IP Address, Version (the device repo's `project: version`) |
+| `power.yaml` | The shared **Power Switch**, first row of Controls: off pauses the device, on puts it back as it was. The device defines what that means in two scripts, `power_off` and `power_on`. See [Power Switch](#power-switch). |
 | `ui/esphome-ui.js`, `ui/esphome-ui.css` | The shared web page every device serves (offline, about 7 kB), adapted from KinDR007's Victron page. See [Web page](#web-page). |
 | `esphome_led_effects/` | LED effects for addressable LED strings, used by the scarecrow. Mostly from soundstorm/esphome_led_effects (GPL v3, not MIT); see its [README](esphome_led_effects/README.md). |
 | `victron/victron-ui.js`, `victron/victron-ui.css` | KinDR007's Victron web page, plus the house tab icon and phone viewport (offline, about 8 kB), for devices that use the VictronMPPT-ESPHOME component. Opt-in per device, see below. |
@@ -17,13 +18,14 @@ Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look an
 ## Getting Started
 
 1. In each Home Assistant, create a `common/` folder inside the ESPHome config folder (`/config/esphome/common/`).
-2. Copy `web_ui.yaml`, `system.yaml` and the `ui/` folder into it (and `victron/` for Victron devices, `esphome_led_effects/` for devices with LED effects).
+2. Copy `web_ui.yaml`, `system.yaml`, `power.yaml` and the `ui/` folder into it (and `victron/` for Victron devices, `esphome_led_effects/` for devices with LED effects).
 3. Each device YAML loads the packages:
 
    ```yaml
    packages:
      web_ui: !include common/web_ui.yaml
      system: !include common/system.yaml
+     power: !include common/power.yaml     # optional: the shared Power Switch
    ```
 
    The device keeps only its own `web_server: sorting_groups:` and must not define the System entities again.
@@ -64,9 +66,9 @@ To control what the hero card shows, give the group you want there the lowest `s
 | Weight | Group | ID | What goes in it |
 |---|---|---|---|
 | 10 | **Measurements** | `common_measurements` | readings, states, alarms. The top card's tiles are its first readings, so give the main values the lowest entity `sorting_weight`. |
-| 20 | **Controls** | `common_controls` | what you operate day to day: relays, valves, start/stop, sounds |
+| 20 | **Controls** | `common_controls` | what you operate day to day: the Power Switch (first row), relays, valves, start/stop, sounds |
 | 30 | **Settings** | `common_settings` | setpoints, thresholds, calibration, schedules, sizes |
-| 40 | **Device** | `common_device` | the board itself: power switch, OLED, onboard/status LED, buzzer, night mode, boot button, Restart, Safe Mode |
+| 40 | **Device** | `common_device` | the board itself: OLED, onboard/status LED, buzzer, night mode, boot button, Restart, Safe Mode |
 | 45 | **Board I/O** | `common_board_io` | optional: spare relays and inputs on the board, not used by the device |
 | 50 | **Diagnostics** | `common_diagnostics` | uptime, Wi-Fi, IP, repo version, internal temperature, raw sensor values, calibration read-backs |
 
@@ -113,3 +115,33 @@ Copy the `victron/` folder into `common/` along with the other files. The login 
 MIT — see [LICENSE](LICENSE). © 2025–2026 John Camm
 
 The files in `victron/` (MIT, KinDR007) and `esphome_led_effects/` (mostly GPL v3, soundstorm) keep their own licenses; see each folder.
+
+## Power Switch
+
+`power.yaml` adds **Power Switch** as the first row of Controls. It is the same on every device:
+
+- **Off pauses the device.** Alerts and the buzzer go quiet, displays and outputs turn off, and the status LED shows red where the board has a colour LED. Readings keep reporting, so Home Assistant history has no gaps.
+- **On puts it back as it was.** What was on before (outputs, LEDs, the display) comes back on.
+- It starts **on** for a new or wiped board, then remembers its last setting across reboots and power cuts.
+
+Each device defines what pausing means for it in two scripts:
+
+```yaml
+script:
+  - id: power_off      # silence alerts, turn things off, LED red
+    then:
+      - lambda: |-
+          if (!id(power_saved_pending)) {          # save what was on, once
+            id(power_saved) = id(oled_display_sw).state ? 1 : 0;
+            id(power_saved_pending) = true;
+          }
+      - switch.turn_off: oled_display_sw
+  - id: power_on       # put back what power_off saved
+    then:
+      - lambda: |-
+          if (!id(power_saved_pending)) return;
+          id(power_saved_pending) = false;
+          if (id(power_saved) & 1) id(oled_display_sw).turn_on();
+```
+
+`power_saved` (one bit per item) and `power_saved_pending` are kept across reboots. The pending flag means a reboot while paused keeps what was saved, and an old snapshot is never replayed on a later boot. Device logic that must stop while paused (alerts, control loops, schedules) checks `id(power_switch).state`.
