@@ -2,7 +2,7 @@
 
 Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look and login, and one set of diagnostics. Change a file here, copy it to each Home Assistant, reinstall the devices, and the whole fleet updates.
 
-**Version 2.6.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 2.6.1** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## What's in it
 
@@ -78,7 +78,7 @@ A device may add its own group when a core card would pass about 12 entries and 
 
 | Weight | Typical device groups |
 |---|---|
-| 15 | after Measurements: `Alerts` (alert states and their thresholds and sounds), topic groups such as `Drying` or `Water Usage` |
+| 15 | after Measurements: `Alerts` (only the alerts themselves: on/off sensor faults, alarms and alerts; their limits go in **Settings**, their sound and LED controls in **Device**), topic groups such as `Drying` or `Water Usage` |
 | 25 | after Controls: `Zones`, `Sample Checks`, `Sound Effects` |
 | 35 | after Settings: `Schedules` |
 

@@ -2,6 +2,11 @@
 
 All notable changes to esphome-common.
 
+## v2.6.1 — 2026-12-12
+
+### Changed
+- README group layout: the `Alerts` group holds only the alerts themselves (on/off sensor faults, alarms and alerts). Their limits go in Settings, and their sound and LED controls in Device.
+
 ## v2.6.0 — 2026-12-12
 
 ### Added
