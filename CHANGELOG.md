@@ -2,6 +2,14 @@
 
 All notable changes to esphome-common.
 
+## v2.2.0 — 2026-12-12
+
+### Changed
+- `system.yaml`: **Version** replaces ESPHome Version in Diagnostics. It shows the device repo's version from `esphome: project: version:` (for example `2.3.0`), or `not set` on a device without one. Home Assistant's device page still shows the ESPHome version.
+
+### Upgrading
+- Delete the old ESPHome Version entity from each device in Home Assistant once its new firmware is installed.
+
 ## v2.1.0 — 2026-12-11
 
 ### Removed

@@ -9,7 +9,7 @@
 #  Controls, Settings, Device, Board I/O, Diagnostics) and the shared System
 #  entities: Restart and Safe Mode in Device, the read-outs in Diagnostics.
 #  The device's own YAML must not define these platforms again (status, restart, uptime, wifi_signal,
-#  internal_temperature, wifi_info, version).
+#  internal_temperature, wifi_info, the `Version` template).
 #  Requires: a `time:` is not needed; works on ESP32, ESP32-C3/C6/S3.
 # =============================================================================
 
@@ -83,8 +83,18 @@ text_sensor:
       name: "IP Address"
       web_server:
         sorting_group_id: common_diagnostics
-  - platform: version
-    name: "ESPHome Version"
-    hide_timestamp: true
+  - platform: template
+    name: "Version"
+    id: project_version
+    icon: "mdi:tag-outline"
+    entity_category: diagnostic
+    # The device repo's version, from its `esphome: project: version:`.
+    lambda: |-
+      #ifdef ESPHOME_PROJECT_VERSION
+      return {ESPHOME_PROJECT_VERSION};
+      #else
+      return {"not set"};
+      #endif
+    update_interval: 1h
     web_server:
       sorting_group_id: common_diagnostics
