@@ -2,6 +2,12 @@
 
 All notable changes to esphome-common.
 
+## v2.8.0 — 2026-12-13
+
+### Changed
+- Web page: a sorting group weighted **90 or more** is a folded card, closed until its title is clicked, like Firmware update and Log, and comes after Firmware update. A folded card you open stays open when the page redraws.
+- `test_mode.yaml`: the **Test** card moves to weight 95, so it is folded and sits between Firmware update and Log instead of between Board I/O and Diagnostics.
+
 ## v2.7.0 — 2026-12-13
 
 ### Added

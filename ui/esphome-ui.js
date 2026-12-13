@@ -4,7 +4,7 @@
 //   - Hero card: a drawing for the device kind, a state chip, and the first sorting group that has
 //     measurements, shown as big tiles with charts (a "%" value becomes a ring gauge).
 //   - One card per web_server sorting group, in sorting_weight order, with controls.
-//   - Firmware update and log at the bottom.
+//   - Firmware update, then folded groups (sorting_weight >= FOLD_WEIGHT, e.g. Test), then the log.
 // The device kind comes from `esphome: comment: "ui:<kind> ..."`: tank, cold, heat, air, pump,
 // water, sound or device (the default). The rest of the comment is the subtitle in the header.
 // Talks to the ESPHome web_server v3 backend: GET /events (SSE), POST /<domain>/<name>/<action>.
@@ -18,6 +18,7 @@ const $ = (tag, cls, html) => {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const HIST = 180;
 const HERO_MAX = 4;
+const FOLD_WEIGHT = 90; // groups at or above this sorting_weight are folded cards after Firmware update
 const LONG_TEXT = 32; // characters: a longer text value goes on its own line
 
 // Device drawings: plain shapes in the shared palette
@@ -54,6 +55,7 @@ const KIND_COLOR = { tank: "blue", cold: "cold", heat: "solar", air: "blue", pum
 
 const ents = new Map();
 const groups = new Map(); // sorting group name -> weight, sent once after connecting
+const foldOpen = new Set(); // folded groups the user has opened (kept across rebuilds)
 let cfg = { title: document.title || "ESPHome" };
 let built = false;
 let rebuild = 0;
@@ -235,6 +237,18 @@ function card(title, rows, cls) {
   return c;
 }
 
+// A group drawn like Firmware update and Log: closed until its title is clicked.
+function foldCard(title, rows) {
+  const c = $("section", "card fold");
+  const d = $("details");
+  d.append($("summary", null, esc(title)));
+  for (const r of rows) d.append(r);
+  d.open = foldOpen.has(title);
+  d.addEventListener("toggle", () => (d.open ? foldOpen.add(title) : foldOpen.delete(title)));
+  c.append(d);
+  return c;
+}
+
 function otaCard() {
   const c = $("section", "card ota");
   c.innerHTML =
@@ -262,8 +276,10 @@ function build() {
     if (!byGroup.has(e.group)) byGroup.set(e.group, []);
     byGroup.get(e.group).push(e);
   }
-  const order = [...byGroup.keys()].sort((a, b) => w(groups.get(a)) - w(groups.get(b)));
-  for (const g of order) byGroup.get(g).sort((a, b) => w(a.weight) - w(b.weight));
+  const sorted = [...byGroup.keys()].sort((a, b) => w(groups.get(a)) - w(groups.get(b)));
+  for (const g of sorted) byGroup.get(g).sort((a, b) => w(a.weight) - w(b.weight));
+  const folded = sorted.filter((g) => w(groups.get(g)) >= FOLD_WEIGHT);
+  const order = sorted.filter((g) => !folded.includes(g));
 
   // Hero: drawing, state chip, and the first group with measurements as tiles
   const hero = $("section", "card wide hero");
@@ -297,6 +313,12 @@ function build() {
     for (const e of list) used.add(e);
     if (list.length) main.append(card(g, list.map(row)));
   }
+  // Folded groups claim their entities now, so they don't land in the "Other" cards
+  const foldLists = folded.map((g) => {
+    const list = byGroup.get(g).filter((e) => !used.has(e));
+    for (const e of list) used.add(e);
+    return [g, list];
+  });
   const rest = all.filter((e) => !used.has(e));
   const isCtrl = (e) => CTRL.includes(e.domain);
   const live = rest.filter((e) => !isCtrl(e) && e.cat !== 2);
@@ -307,6 +329,7 @@ function build() {
   if (diag.length) main.append(card("Other diagnostics", diag.map(row)));
 
   if (cfg.ota) main.append(otaCard());
+  for (const [g, list] of foldLists) if (list.length) main.append(foldCard(g, list.map(row)));
   const logCard = $("section", "card wide");
   logCard.innerHTML = '<details><summary>Log</summary><div id="log"></div></details>';
   // A rebuild keeps the log and whether it is open

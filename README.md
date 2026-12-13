@@ -2,7 +2,7 @@
 
 Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look and login, and one set of diagnostics. Change a file here, copy it to each Home Assistant, reinstall the devices, and the whole fleet updates.
 
-**Version 2.7.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 2.8.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## What's in it
 
@@ -38,7 +38,7 @@ Every device that loads `web_ui.yaml` serves the same page, built from `ui/espho
 
 - **Header:** device name, a green/red connection dot, and the rest of the `comment` as a subtitle.
 - **Hero card:** a drawing for the device kind, a state chip (the first text sensor named `...State`, `...Status` or `...Mode`), and the device's first sorting group that has measurements, shown as big tiles with live charts. A `%` value becomes a ring gauge; on a tank the drawing follows it.
-- **One card per sorting group**, in `sorting_weight` order, with switches, selects, number steppers and buttons.
+- **One card per sorting group**, in `sorting_weight` order, with switches, selects, number steppers and buttons. Groups weighted 90 or more are folded and come after Firmware update.
 - **Firmware update** (when the device has `ota: - platform: web_server`) and the **log**.
 
 Choose the drawing by putting `ui:<kind>` at the start of `esphome: comment:`:
@@ -72,10 +72,13 @@ To control what the hero card shows, give the group you want there the lowest `s
 | 30 | **Settings** | `common_settings` | setpoints, thresholds, calibration, schedules, sizes |
 | 40 | **Device** | `common_device` | the board itself: OLED, onboard/status LED, buzzer, night mode, boot button, Restart, Safe Mode |
 | 45 | **Board I/O** | `common_board_io` | optional: spare relays and inputs on the board, not used by the device |
-| 48 | **Test** | `test` | from `test_mode.yaml`: Test Mode, the device's simulated readings and test buttons |
 | 50 | **Diagnostics** | `common_diagnostics` | uptime, Wi-Fi, IP, repo version, internal temperature, raw sensor values, calibration read-backs |
 
-The page always ends with **Firmware update** and **Log**.
+The page always ends with **Firmware update** and **Log**, both folded until their title is clicked. A group weighted **90 or more** is folded the same way and goes between them:
+
+| Weight | Group | ID | What goes in it |
+|---|---|---|---|
+| 95 | **Test** | `test` | from `test_mode.yaml`: Test Mode, the device's simulated readings and test buttons |
 
 A device may add its own group when a core card would pass about 12 entries and part of it is a topic of its own, or for alerts. Define it in the device YAML with a weight just after the core group it comes from:
 
@@ -151,7 +154,7 @@ script:
 
 ## Test Mode
 
-`test_mode.yaml` adds a **Test** card (between Board I/O and Diagnostics) whose first row is the **Test Mode** select:
+`test_mode.yaml` adds a **Test** card whose first row is the **Test Mode** select. The card is folded, like Firmware update and Log, and sits between them:
 
 | Setting | What the device does |
 |---|---|

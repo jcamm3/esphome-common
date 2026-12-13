@@ -4,7 +4,9 @@
 #      packages:
 #        test_mode: !include common/test_mode.yaml
 #
-#  "Test Mode", first row of the Test card. Three settings:
+#  "Test Mode", first row of the Test card. The Test card is folded like
+#  Firmware update and Log, and sits between them (sorting_weight 95: the
+#  shared web page folds every group weighted 90 or more). Three settings:
 #    Off                 Normal operation.
 #    Manual Relays       The device's automatic control lets go of its outputs,
 #                        so they can be switched by hand. The device keeps its
@@ -42,7 +44,7 @@ web_server:
   sorting_groups:
     - id: test
       name: "Test"            # Test Mode and the device's test tools
-      sorting_weight: 48      # after Board I/O (45), before Diagnostics (50)
+      sorting_weight: 95      # 90+ = folded card after Firmware update (ui/esphome-ui.js FOLD_WEIGHT)
 
 globals:
   - id: test_mode_index        # 0 = Off, 1 = Manual Relays, 2 = Simulated Readings
