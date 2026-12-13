@@ -2,7 +2,7 @@
 
 Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look and login, and one set of diagnostics. Change a file here, copy it to each Home Assistant, reinstall the devices, and the whole fleet updates.
 
-**Version 2.6.1** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 2.7.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## What's in it
 
@@ -11,6 +11,7 @@ Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look an
 | `web_ui.yaml` | Web server version 3, port 80, digest login (`web_user` / `web_pass`), and the shared web page (`ui/`) |
 | `system.yaml` | The core web page groups (see [Group layout](#group-layout)) and the shared System entities: Status, Restart, Safe Mode, Uptime, WiFi Signal, Internal Temperature, IP Address, Version (the device repo's `project: version`) |
 | `power.yaml` | The shared **Power Switch**, first row of Controls: off pauses the device, on puts it back as it was. The device defines what that means in two scripts, `power_off` and `power_on`. See [Power Switch](#power-switch). |
+| `test_mode.yaml` | The shared **Test Mode** (Off / Manual Relays / Simulated Readings) and its **Test** card: hand control of the outputs, or run the device's logic on test values. Off at every boot and after 30 minutes. The device defines what it means in a `test_mode_changed` script. See [Test Mode](#test-mode). |
 | `ui/esphome-ui.js`, `ui/esphome-ui.css` | The shared web page every device serves (offline, about 7 kB), adapted from KinDR007's Victron page. See [Web page](#web-page). |
 | `esphome_led_effects/` | LED effects for addressable LED strings, used by the scarecrow. Mostly from soundstorm/esphome_led_effects (GPL v3, not MIT); see its [README](esphome_led_effects/README.md). |
 | `victron/victron-ui.js`, `victron/victron-ui.css` | KinDR007's Victron web page, plus the house tab icon and phone viewport (offline, about 8 kB), for devices that use the VictronMPPT-ESPHOME component. Opt-in per device, see below. |
@@ -18,7 +19,7 @@ Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look an
 ## Getting Started
 
 1. In each Home Assistant, create a `common/` folder inside the ESPHome config folder (`/config/esphome/common/`).
-2. Copy `web_ui.yaml`, `system.yaml`, `power.yaml` and the `ui/` folder into it (and `victron/` for Victron devices, `esphome_led_effects/` for devices with LED effects).
+2. Copy `web_ui.yaml`, `system.yaml`, `power.yaml`, `test_mode.yaml` and the `ui/` folder into it (and `victron/` for Victron devices, `esphome_led_effects/` for devices with LED effects).
 3. Each device YAML loads the packages:
 
    ```yaml
@@ -26,6 +27,7 @@ Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look an
      web_ui: !include common/web_ui.yaml
      system: !include common/system.yaml
      power: !include common/power.yaml     # optional: the shared Power Switch
+     test_mode: !include common/test_mode.yaml   # optional: the shared Test Mode
    ```
 
    The device keeps only its own `web_server: sorting_groups:` and must not define the System entities again.
@@ -70,6 +72,7 @@ To control what the hero card shows, give the group you want there the lowest `s
 | 30 | **Settings** | `common_settings` | setpoints, thresholds, calibration, schedules, sizes |
 | 40 | **Device** | `common_device` | the board itself: OLED, onboard/status LED, buzzer, night mode, boot button, Restart, Safe Mode |
 | 45 | **Board I/O** | `common_board_io` | optional: spare relays and inputs on the board, not used by the device |
+| 48 | **Test** | `test` | from `test_mode.yaml`: Test Mode, the device's simulated readings and test buttons |
 | 50 | **Diagnostics** | `common_diagnostics` | uptime, Wi-Fi, IP, repo version, internal temperature, raw sensor values, calibration read-backs |
 
 The page always ends with **Firmware update** and **Log**.
@@ -145,3 +148,37 @@ script:
 ```
 
 `power_saved` (one bit per item) and `power_saved_pending` are kept across reboots. The pending flag means a reboot while paused keeps what was saved, and an old snapshot is never replayed on a later boot. Device logic that must stop while paused (alerts, control loops, schedules) checks `id(power_switch).state`.
+
+## Test Mode
+
+`test_mode.yaml` adds a **Test** card (between Board I/O and Diagnostics) whose first row is the **Test Mode** select:
+
+| Setting | What the device does |
+|---|---|
+| **Off** | Normal operation. |
+| **Manual Relays** | Automatic control lets go of the outputs, so they can be switched by hand. The device keeps its safety guards. |
+| **Simulated Readings** | Automatic control runs as normal, on the device's **Simulated ...** numbers instead of its sensors, so its logic can be tested on a bench. |
+
+- Test Mode is **Off at every boot** and turns itself **Off after 30 minutes**, so a forgotten test can't leave a device uncontrolled. Changing between the two test settings restarts the 30 minutes.
+- While it is on, the **Test Mode On** alert is on, for Home Assistant notifications.
+
+The device:
+
+- defines a script `test_mode_changed`, which runs every time Test Mode changes (back to Off too): put outputs in a safe state, show the mode on the display or LED, beep.
+- reads `id(test_mode_index)`: 0 = Off, 1 = Manual Relays, 2 = Simulated Readings.
+- puts its own test entities (simulated readings, test buttons) in the `test` group.
+- may set these in its own `substitutions:`
+
+  ```yaml
+  substitutions:
+    test_mode_minutes: "30"           # minutes before Test Mode turns itself off
+    test_mode_alert_group: alerts     # group for Test Mode On (default common_measurements)
+  ```
+
+```yaml
+script:
+  - id: test_mode_changed   # start every test, and the return to Off, from outputs off
+    then:
+      - switch.turn_off: relay_1
+      - switch.turn_off: relay_2
+```

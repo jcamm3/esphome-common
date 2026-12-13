@@ -2,6 +2,11 @@
 
 All notable changes to esphome-common.
 
+## v2.7.0 — 2026-12-13
+
+### Added
+- `test_mode.yaml`: the shared **Test Mode** select (Off / Manual Relays / Simulated Readings), first row of a new **Test** card (sorting weight 48, between Board I/O and Diagnostics). It is Off at every boot and turns itself Off after `test_mode_minutes` (default 30). A **Test Mode On** alert is on while it is on. Each device defines what the settings mean in its `test_mode_changed` script and reads `id(test_mode_index)`. See the README's Test Mode section.
+
 ## v2.6.1 — 2026-12-12
 
 ### Changed
