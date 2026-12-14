@@ -2,6 +2,12 @@
 
 All notable changes to esphome-common.
 
+## v2.9.0 — 2026-12-14
+
+### Added
+- **Logging** in `system.yaml`, the same on every device: compiled at DEBUG, shown from INFO after each restart (`initial_level`). A device can set its own `initial_level` or `level`.
+- **Log Level** select in Diagnostics (ESPHome's logger select): change what the log shows while the device runs, up to the compiled level. Back to the start level at every restart.
+
 ## v2.8.0 — 2026-12-13
 
 ### Changed

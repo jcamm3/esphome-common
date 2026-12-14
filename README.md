@@ -2,14 +2,14 @@
 
 Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look and login, and one set of diagnostics. Change a file here, copy it to each Home Assistant, reinstall the devices, and the whole fleet updates.
 
-**Version 2.8.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 2.9.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## What's in it
 
 | File | What it does |
 |---|---|
 | `web_ui.yaml` | Web server version 3, port 80, digest login (`web_user` / `web_pass`), and the shared web page (`ui/`) |
-| `system.yaml` | The core web page groups (see [Group layout](#group-layout)) and the shared System entities: Status, Restart, Safe Mode, Uptime, WiFi Signal, Internal Temperature, IP Address, Version (the device repo's `project: version`) |
+| `system.yaml` | The core web page groups (see [Group layout](#group-layout)) and the shared System entities: Status, Restart, Safe Mode, Uptime, WiFi Signal, Internal Temperature, IP Address, Version (the device repo's `project: version`), and the shared logging: compiled at DEBUG, shown from INFO, with a **Log Level** select in Diagnostics (see [Logging](#logging)) |
 | `power.yaml` | The shared **Power Switch**, first row of Controls: off pauses the device, on puts it back as it was. The device defines what that means in two scripts, `power_off` and `power_on`. See [Power Switch](#power-switch). |
 | `test_mode.yaml` | The shared **Test Mode** (Off / Manual Relays / Simulated Readings) and its **Test** card: hand control of the outputs, or run the device's logic on test values. Off at every boot and after 30 minutes. The device defines what it means in a `test_mode_changed` script. See [Test Mode](#test-mode). |
 | `ui/esphome-ui.js`, `ui/esphome-ui.css` | The shared web page every device serves (offline, about 7 kB), adapted from KinDR007's Victron page. See [Web page](#web-page). |
@@ -106,6 +106,20 @@ web_server:
 ```
 
 Copy the `victron/` folder into `common/` along with the other files. The login and port still come from `web_ui.yaml`. To update the page, copy `web/victron-ui.js` and `web/victron-ui.css` from KinDR007's repository over these files, then copy the `head()` function and its `head();` call back in from `ui/esphome-ui.js`.
+
+## Logging
+
+`system.yaml` sets the same logging on every device:
+
+```yaml
+logger:
+  level: DEBUG          # compiled in: the most detail the device can ever show
+  initial_level: INFO   # shown after each restart
+```
+
+- **Log Level** in Diagnostics changes what is shown while the device runs, from NONE up to the compiled level. It goes back to `initial_level` at every restart.
+- A device that should start quieter or louder sets its own `initial_level` (for example `WARN`, or `DEBUG` for the Victron devices' HEX messages); its own `logger:` keys win over the shared ones.
+- Since ESPHome 2026.4, sensor readings are logged at VERBOSE. To see them, set `level: VERBOSE` in that device's YAML while debugging, then remove it.
 
 ## IDs other configs can use
 

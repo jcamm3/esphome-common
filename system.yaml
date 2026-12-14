@@ -8,7 +8,8 @@
 #  Defines the core web page groups every device uses (Measurements,
 #  Controls, Settings, Device, Board I/O, Diagnostics), the shared System
 #  entities (Restart and Safe Mode in Device, the read-outs in Diagnostics), and
-#  `api: reboot_timeout: 0s` so a device keeps running when Home Assistant is down.
+#  `api: reboot_timeout: 0s` so a device keeps running when Home Assistant is down,
+#  and the shared logging: DEBUG compiled, INFO shown, a Log Level select.
 #  The device's own YAML must not define these platforms again (status, restart, uptime, wifi_signal,
 #  internal_temperature, wifi_info, the `Version` template).
 #  Requires: a `time:` is not needed; works on ESP32, ESP32-C3/C6/S3.
@@ -44,6 +45,25 @@ web_server:
 # Merges with the device's own `api:` block (its encryption key and actions).
 api:
   reboot_timeout: 0s
+
+# Logging, the same on every device. `level` is what is compiled in (DEBUG);
+# `initial_level` is what is shown after each restart (INFO). A device that
+# wants something else sets its own `initial_level` (or `level`), which wins.
+# Sensor readings themselves are VERBOSE since ESPHome 2026.4, so they need
+# `level: VERBOSE` in the device YAML while debugging.
+logger:
+  level: DEBUG
+  initial_level: INFO
+
+# Log Level in Diagnostics: change what is shown while the device runs (only
+# levels up to the compiled `level`). Back to initial_level at every restart.
+select:
+  - platform: logger
+    name: "Log Level"
+    icon: "mdi:math-log"
+    entity_category: config
+    web_server:
+      sorting_group_id: common_diagnostics
 
 binary_sensor:
   - platform: status
