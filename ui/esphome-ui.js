@@ -4,7 +4,7 @@
 //   - Hero card: a drawing for the device kind, a state chip, and the first sorting group that has
 //     measurements, shown as big tiles with charts (a "%" value becomes a ring gauge).
 //   - One card per web_server sorting group, in sorting_weight order, with controls.
-//   - Firmware update, then folded groups (sorting_weight >= FOLD_WEIGHT, e.g. Test), then the log.
+//   - Firmware update, then folded groups (sorting_weight >= FOLD_WEIGHT, e.g. 95), then the log.
 // The device kind comes from `esphome: comment: "ui:<kind> ..."`: tank, cold, heat, air, pump,
 // water, sound or device (the default). The rest of the comment is the subtitle in the header.
 // Talks to the ESPHome web_server v3 backend: GET /events (SSE), POST /<domain>/<name>/<action>.

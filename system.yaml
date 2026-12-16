@@ -8,7 +8,8 @@
 #  Defines the core web page groups every device uses (Measurements,
 #  Controls, Settings, Device, Board I/O, Diagnostics), the shared System
 #  entities (Restart and Safe Mode in Device, the read-outs in Diagnostics), and
-#  `api: reboot_timeout: 0s` so a device keeps running when Home Assistant is down,
+#  `api:` and `wifi: reboot_timeout: 0s` so a device keeps running when Home Assistant
+#  or Wi-Fi is down, `esphome: min_version: 2026.9.0`,
 #  and the shared logging: DEBUG compiled, INFO shown, a Log Level select.
 #  The device's own YAML must not define these platforms again (status, restart, uptime, wifi_signal,
 #  internal_temperature, wifi_info, the `Version` template).
@@ -38,6 +39,18 @@ web_server:
     - id: common_diagnostics
       name: "Diagnostics"     # uptime, Wi-Fi, IP, version, raw values
       sorting_weight: 50
+
+# Every device needs ESPHome 2026.9 or newer (OTA encryption with the API key,
+# web server v3 sorting groups). Merges with the device's own `esphome:` block.
+esphome:
+  min_version: 2026.9.0
+
+# Keep running when Wi-Fi drops. ESPHome's default reboots a device after 15
+# minutes without Wi-Fi, which resets its relays, outputs and timers. These
+# devices work on their own and reconnect by themselves, so they stay up.
+# Merges with the device's own `wifi:` block (its network and fallback hotspot).
+wifi:
+  reboot_timeout: 0s
 
 # Keep running when Home Assistant is unreachable. ESPHome's default reboots a
 # device after 15 minutes without a Home Assistant connection, which resets its

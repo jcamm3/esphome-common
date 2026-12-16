@@ -2,6 +2,17 @@
 
 All notable changes to esphome-common.
 
+## v2.11.0 — 2026-12-15
+
+### Added
+- `system.yaml` sets `wifi: reboot_timeout: 0s` for every device: a device no longer reboots after 15 minutes without Wi-Fi (which reset its outputs and timers). Five devices already set it themselves; the other eight now get it too.
+- `system.yaml` sets `esphome: min_version: 2026.9.0`, so an older ESPHome refuses to build rather than failing part-way. Devices drop their own, older `min_version` lines.
+
+## v2.10.0 — 2026-12-15
+
+### Removed
+- `test_mode.yaml` (the shared Test Mode and Test card). Only cooler-monitor used it, and its Power Switch bench mode now does the same job. Copies left in a Home Assistant's `common/` folder are unused and can be deleted. The web page still folds any group weighted 90 or more.
+
 ## v2.9.0 — 2026-12-14
 
 ### Added
