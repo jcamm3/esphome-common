@@ -1,0 +1,30 @@
+# =============================================================================
+#  Shared clock (SNTP)
+#  Include from a device with:
+#      packages:
+#        time: !include common/time.yaml
+#
+#  Network time from the public NTP pool, with id sntp_time, so the device keeps
+#  its schedules, display clock and timestamps without Home Assistant. Local
+#  time zone from the `timezone` substitution (default America/New_York); a
+#  device may set its own in `substitutions:`.
+#
+#  A device adds its own triggers (on_time, on_time_sync) with !extend:
+#      time:
+#        - id: !extend sntp_time
+#          on_time_sync:
+#            - pcf8563.write_time: rtc_time
+#  and may list more time sources (an RTC chip) next to it.
+# =============================================================================
+
+substitutions:
+  timezone: America/New_York
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: ${timezone}
+    servers:
+      - 0.pool.ntp.org
+      - 1.pool.ntp.org
+      - 2.pool.ntp.org

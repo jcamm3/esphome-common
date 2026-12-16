@@ -2,6 +2,12 @@
 
 All notable changes to esphome-common.
 
+## v2.12.0 — 2026-12-15
+
+### Added
+- `time.yaml`: the shared SNTP clock (`sntp_time`, public NTP pool, `timezone` substitution, default America/New_York). Seven devices used the same block; they now load this file and add their own triggers with `!extend sntp_time`.
+- `deploy-esphome.ps1` copies `time.yaml` with the other shared files.
+
 ## v2.11.0 — 2026-12-15
 
 ### Added

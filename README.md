@@ -2,7 +2,7 @@
 
 Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look and login, and one set of diagnostics. Change a file here, copy it to each Home Assistant, reinstall the devices, and the whole fleet updates.
 
-**Version 2.11.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 2.12.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## What's in it
 
@@ -11,6 +11,7 @@ Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look an
 | `web_ui.yaml` | Web server version 3, port 80, digest login (`web_user` / `web_pass`), and the shared web page (`ui/`) |
 | `system.yaml` | The core web page groups (see [Group layout](#group-layout)) and the shared System entities: Status, Restart, Safe Mode, Uptime, WiFi Signal, Internal Temperature, IP Address, Version (the device repo's `project: version`), and the shared logging: compiled at DEBUG, shown from INFO, with a **Log Level** select in Diagnostics (see [Logging](#logging)). It also sets `esphome: min_version: 2026.9.0` and `reboot_timeout: 0s` for `api:` and `wifi:`, so a device keeps running through Home Assistant and Wi-Fi outages |
 | `power.yaml` | The shared **Power Switch**, first row of Controls: off pauses the device, on puts it back as it was. The device defines what that means in two scripts, `power_off` and `power_on`. See [Power Switch](#power-switch). |
+| `time.yaml` | The shared clock: SNTP from the public NTP pool, id `sntp_time`, time zone from the `timezone` substitution (default America/New_York). A device adds its own triggers with `!extend sntp_time`. See [Clock](#clock). |
 | `ui/esphome-ui.js`, `ui/esphome-ui.css` | The shared web page every device serves (offline, about 7 kB), adapted from KinDR007's Victron page. See [Web page](#web-page). |
 | `esphome_led_effects/` | LED effects for addressable LED strings, used by the scarecrow. Mostly from soundstorm/esphome_led_effects (GPL v3, not MIT); see its [README](esphome_led_effects/README.md). |
 | `victron/victron-ui.js`, `victron/victron-ui.css` | KinDR007's Victron web page, plus the house tab icon and phone viewport (offline, about 8 kB), for devices that use the VictronMPPT-ESPHOME component. Opt-in per device, see below. |
@@ -18,7 +19,7 @@ Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look an
 ## Getting Started
 
 1. In each Home Assistant, create a `common/` folder inside the ESPHome config folder (`/config/esphome/common/`).
-2. Copy `web_ui.yaml`, `system.yaml`, `power.yaml` and the `ui/` folder into it (and `victron/` for Victron devices, `esphome_led_effects/` for devices with LED effects).
+2. Copy `web_ui.yaml`, `system.yaml`, `power.yaml`, `time.yaml` and the `ui/` folder into it (and `victron/` for Victron devices, `esphome_led_effects/` for devices with LED effects).
 3. Each device YAML loads the packages:
 
    ```yaml
@@ -26,6 +27,7 @@ Shared ESPHome packages used by every jcamm3 ESPHome project: one web UI look an
      web_ui: !include common/web_ui.yaml
      system: !include common/system.yaml
      power: !include common/power.yaml     # optional: the shared Power Switch
+     time: !include common/time.yaml       # optional: the shared SNTP clock
    ```
 
    The device keeps only its own `web_server: sorting_groups:` and must not define the System entities again.
@@ -122,6 +124,7 @@ logger:
 | `restart_button` | Restart button (for example, from a physical button's `on_press`) |
 | `uptime_s` | Uptime sensor, in seconds |
 | `wifi_signal_db` | WiFi Signal sensor, in dBm |
+| `sntp_time` | The SNTP clock, from `time.yaml` |
 | `common_measurements`, `common_controls`, `common_settings`, `common_device`, `common_board_io`, `common_diagnostics` | The core sorting groups (see [Group layout](#group-layout)) |
 
 ## License
@@ -159,3 +162,20 @@ script:
 ```
 
 `power_saved` (one bit per item) and `power_saved_pending` are kept across reboots. The pending flag means a reboot while paused keeps what was saved, and an old snapshot is never replayed on a later boot. Device logic that must stop while paused (alerts, control loops, schedules) checks `id(power_switch).state`.
+
+## Clock
+
+`time.yaml` gives a device network time without Home Assistant: SNTP from `0/1/2.pool.ntp.org`, id `sntp_time`, in the time zone of the `timezone` substitution (default `America/New_York`). A device adds its own triggers with `!extend`, and can list an RTC chip next to it:
+
+```yaml
+time:
+  - id: !extend sntp_time
+    on_time_sync:
+      - pcf8563.write_time: rtc_time   # keep the RTC right
+  - platform: pcf8563
+    id: rtc_time
+    timezone: ${timezone}
+    update_interval: never
+```
+
+Devices that take their time from Home Assistant (`platform: homeassistant`) don't load it.
